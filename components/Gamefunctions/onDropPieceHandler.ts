@@ -1,11 +1,15 @@
 import { ChessGameState } from "../chessGameState";
 import { PieceDropHandlerArgs } from "react-chessboard";
-export default function onPieceDropHandler(gameState:ChessGameState){
+import { CALCULATION_TIMEOUT } from "../stockfishUtils/constants";
+export default function onPieceDropHandler(gameState:ChessGameState,makeAiMove?:()=>void){
     return function onPieceDrop({
       sourceSquare,
       targetSquare,
     }: PieceDropHandlerArgs) {
-        const {chessGame,setChessPosition,setMoveFrom,setOptionSquares}=gameState;
+        const {chessGame,setChessPosition,setMoveFrom,setOptionSquares,isAiThinking}=gameState;
+        if(isAiThinking){
+          return false;
+        }
       // type narrow targetSquare potentially being null (e.g. if dropped off board)
       if (!targetSquare) {
         return false;
@@ -27,7 +31,11 @@ export default function onPieceDropHandler(gameState:ChessGameState){
         setOptionSquares({});
 
         // make random cpu move after a short delay
-
+        if(makeAiMove){
+          setTimeout(() => {
+            makeAiMove();
+          },CALCULATION_TIMEOUT/3);
+        }
         // return true as the move was successful
         return true;
       } catch {

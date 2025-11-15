@@ -3,9 +3,12 @@ import { SquareHandlerArgs } from "react-chessboard";
 import { Square } from "chess.js";
 import { ChessGameState } from "../chessGameState";
 import getMoveOptions from "./getMoveOptions";
-export default function onSquareClickHandler(gameState:ChessGameState){
+export default function onSquareClickHandler(gameState:ChessGameState,makeAiMove?:()=>void){
 return function onSquareClick({ square, piece }: SquareHandlerArgs) {
-    const {chessGame,setChessPosition,moveFrom,setMoveFrom,setOptionSquares}=gameState;
+    const {chessGame,setChessPosition,moveFrom,setMoveFrom,setOptionSquares,isAiThinking}=gameState;
+    if(isAiThinking){
+      return;
+    }
   // piece clicked to move
   if (!moveFrom && piece) {
     // get the move options for the square
@@ -67,5 +70,10 @@ return function onSquareClick({ square, piece }: SquareHandlerArgs) {
   // clear moveFrom and optionSquares
   setMoveFrom("");
   setOptionSquares({});
+   if (makeAiMove) {
+     setTimeout(() => {
+       makeAiMove();
+     }, 300);
+   }
 }
 }
